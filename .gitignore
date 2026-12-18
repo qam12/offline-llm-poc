@@ -1,0 +1,10 @@
+node_modules/
+.expo/
+dist/
+web-build/
+android/
+ios/
+*.gguf
+.DS_Store
+.env*
+*.log
