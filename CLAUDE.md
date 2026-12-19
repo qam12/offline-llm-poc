@@ -8,7 +8,11 @@ Proof-of-concept Android app (Expo **development build** + TypeScript, Expo Rout
 
 `PLAN.md` holds the full spec: phases, acceptance criteria, manifest schema, selection logic and performance targets. Read the relevant section before starting a phase.
 
-**Current phase:** Phase 0 (project setup) is not started.
+**Current phase:** Phase 0 (project setup) is in progress. Waiting on the first on-device run (Step 0.7).
+
+`AGENTS.md` (from the Expo template) has the Expo-specific rules. Most important: Expo changes every SDK, so check the docs for the installed SDK (`docs.expo.dev/versions/v58.0.0/`) instead of relying on memory, and add packages with `npx expo install`.
+
+Stack versions: Expo SDK 58, React Native 0.88 (New Architecture required by llama.rn), llama.rn 0.13, react-native-mmkv 4 (`createMMKV()`, needs react-native-nitro-modules), Zustand 5, Expo Router 58.
 
 ## Environment (this Mac)
 
@@ -22,17 +26,20 @@ Proof-of-concept Android app (Expo **development build** + TypeScript, Expo Rout
 
 ## Commands
 
-- Build and run on the phone: `npx expo run:android` (the first build compiles llama.cpp, 10 to 20 minutes)
-- Regenerate native project: `npx expo prebuild --platform android` (`android/` is generated and gitignored)
-- Type check: `npx tsc --noEmit`
-- Lint: `npx eslint .`
-- Device check: `adb devices`; logs: `adb logcat | grep -iE "ReactNativeJS|llama"`
+- Build and run on the phone: `npm run android` (= `expo run:android`). llama.rn 0.13 forces a from-source llama.cpp build (`rnllamaBuildFromSource=true`), so clean builds are slow.
+- Compile only, no device: `cd android && ./gradlew assembleDebug`
+- Regenerate native project: `npx expo prebuild --platform android --clean`. `android/` is generated and gitignored: never edit it by hand. Put native config in `app.json` plugins (`expo-build-properties`: minSdk 24, `buildArchs: ["arm64-v8a"]`; `llama.rn` plugin with `enableOpenCLAndHexagon: false`, since inference is CPU-only). After `--clean`, recreate `android/local.properties` with `sdk.dir=$HOME/Library/Android/sdk`.
+- Type check: `npm run typecheck`; lint: `npm run lint`; format: `npm run format`. There is no test runner yet.
+- Dependency and config check: `npx expo-doctor`
+- Push a model to the device for testing: `adb push <file>.gguf /data/local/tmp/`, then copy it into the app's document directory (see Phase 1).
+- Device check: `adb devices`. Logs: `adb logcat | grep -iE "ReactNativeJS|RNLlama|llama"`
 
 ## Architecture rules
 
 - **All inference goes through the `LLMEngine` interface** (`src/engine/LLMEngine.ts`). UI and stores never import `llama.rn` directly; only `src/engine/LlamaRnEngine.ts` does. This keeps the runtime swappable.
 - Layers: screens in `app/` (Expo Router: `index` = chat, `models`, `settings`) → stores in `src/stores/` (Zustand, persisted to MMKV) → services in `src/services/` (`ManifestService`, `DeviceService`, `ModelSelector`, `DownloadService`) → engine.
-- The manifest schema is defined in `PLAN.md` §5. The sample lives in `manifest/models.json`. Prefer `chatTemplate: "auto"` (the template embedded in the GGUF).
+- The manifest schema is defined in `PLAN.md` §5. The sample lives in `manifest/models.json` and is served from GitHub raw (`MANIFEST_URL` in `src/config/defaults.ts`). Take sizes and SHA-256 values from the Hugging Face API (`/api/models/<repo>/tree/main` → `size`, `lfs.oid`), never estimates. Prefer `chatTemplate: "auto"` (the template embedded in the GGUF).
+- llama.rn API mapping: `initLlama({ model: 'file://…', n_ctx, n_threads, use_mlock })`, `ctx.completion({ messages, n_predict, temperature, top_p, stop }, (data) => data.token)`, `ctx.stopCompletion()`, `ctx.release()`. Check `node_modules/llama.rn/lib/typescript` for exact types.
 - Model selection and fallback follow `PLAN.md` §7, including the "loading" flag in storage that detects a crash during load.
 - Use strict TypeScript, with no `any` in `src/engine` or `src/services`.
 - Android-only native code (such as the available-RAM module) goes in `src/native/`.
