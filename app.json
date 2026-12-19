@@ -6,7 +6,7 @@
     "scheme": "offlinellm",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "dark",
     "ios": {
       "supportsTablet": true
     },
@@ -30,7 +30,9 @@
         {
           "android": {
             "minSdkVersion": 24,
-            "buildArchs": ["arm64-v8a"]
+            "buildArchs": [
+              "arm64-v8a"
+            ]
           }
         }
       ],
@@ -39,10 +41,12 @@
         {
           "enableOpenCLAndHexagon": false
         }
-      ]
+      ],
+      "expo-font"
     ],
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "backgroundColor": "#1E1F21"
   }
 }

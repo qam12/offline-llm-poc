@@ -1,0 +1,155 @@
+{
+  "version": 1,
+  "prompts": [
+    {
+      "id": "fact-01",
+      "category": "facts",
+      "prompt": "What is the capital of France?",
+      "expect": ["paris"]
+    },
+    {
+      "id": "fact-02",
+      "category": "facts",
+      "prompt": "How many continents are there on Earth?",
+      "expect": ["seven", "7"]
+    },
+    {
+      "id": "fact-03",
+      "category": "facts",
+      "prompt": "Which planet is known as the Red Planet?",
+      "expect": ["mars"]
+    },
+    {
+      "id": "fact-04",
+      "category": "facts",
+      "prompt": "What is the chemical symbol for gold?",
+      "expect": ["au"]
+    },
+    {
+      "id": "fact-05",
+      "category": "facts",
+      "prompt": "Who wrote the play Romeo and Juliet?",
+      "expect": ["shakespeare"]
+    },
+    {
+      "id": "fact-06",
+      "category": "facts",
+      "prompt": "What is the largest ocean on Earth?",
+      "expect": ["pacific"]
+    },
+    {
+      "id": "fact-07",
+      "category": "facts",
+      "prompt": "What is the capital city of Pakistan?",
+      "expect": ["islamabad"]
+    },
+    {
+      "id": "math-01",
+      "category": "reasoning",
+      "prompt": "What is 17 + 26? Answer with just the number.",
+      "expect": ["43"]
+    },
+    {
+      "id": "math-02",
+      "category": "reasoning",
+      "prompt": "A shop sells pens at 3 for 45 rupees. How much do 7 pens cost? Show the final amount.",
+      "expect": ["105"]
+    },
+    {
+      "id": "math-03",
+      "category": "reasoning",
+      "prompt": "If today is Monday, what day will it be in 10 days?",
+      "expect": ["thursday"]
+    },
+    {
+      "id": "logic-01",
+      "category": "reasoning",
+      "prompt": "All cats are animals. Tom is a cat. Is Tom an animal? Answer yes or no and explain in one sentence.",
+      "expect": ["yes"]
+    },
+    {
+      "id": "logic-02",
+      "category": "reasoning",
+      "prompt": "Sara is taller than Ali. Ali is taller than Omar. Who is the shortest?",
+      "expect": ["omar"]
+    },
+    {
+      "id": "logic-03",
+      "category": "reasoning",
+      "prompt": "I have 5 apples, eat 2 and buy 4 more. How many apples do I have now?",
+      "expect": ["7", "seven"]
+    },
+    {
+      "id": "sum-01",
+      "category": "summary",
+      "prompt": "Summarise in one sentence: Remote work lets employees skip long commutes, but many report feeling isolated from their team. Companies are experimenting with weekly in-person days to balance flexibility and connection.",
+      "expect": ["remote", "isolat", "commute", "flexib"]
+    },
+    {
+      "id": "sum-02",
+      "category": "summary",
+      "prompt": "Give three bullet points summarising why sleep matters for health.",
+      "expect": ["sleep"]
+    },
+    {
+      "id": "sum-03",
+      "category": "summary",
+      "prompt": "Summarise this in under 20 words: The city council approved a new bus route connecting the university to the central station, starting next month, to reduce traffic and student travel costs.",
+      "expect": ["bus", "university", "station"]
+    },
+    {
+      "id": "write-01",
+      "category": "writing",
+      "prompt": "Write a short, polite email (3 sentences) asking a colleague to share the meeting notes from Monday.",
+      "expect": ["notes"]
+    },
+    {
+      "id": "write-02",
+      "category": "writing",
+      "prompt": "Suggest a catchy slogan for a productivity app aimed at remote workers.",
+      "expect": []
+    },
+    {
+      "id": "write-03",
+      "category": "writing",
+      "prompt": "Explain what a computer virus is to a 10-year-old in two sentences.",
+      "expect": ["computer"]
+    },
+    {
+      "id": "inst-01",
+      "category": "instructions",
+      "prompt": "List exactly three fruits, one per line, with no other text.",
+      "expect": []
+    },
+    {
+      "id": "inst-02",
+      "category": "instructions",
+      "prompt": "Reply with only the word OK.",
+      "expect": ["ok"]
+    },
+    {
+      "id": "code-01",
+      "category": "code",
+      "prompt": "Write a Python function that returns the sum of a list of numbers.",
+      "expect": ["def", "sum"]
+    },
+    {
+      "id": "urdu-01",
+      "category": "urdu",
+      "prompt": "پاکستان کا دارالحکومت کیا ہے؟",
+      "expect": ["اسلام آباد", "islamabad"]
+    },
+    {
+      "id": "urdu-02",
+      "category": "urdu",
+      "prompt": "Translate to Urdu: Good morning, how are you?",
+      "expect": ["صبح"]
+    },
+    {
+      "id": "urdu-03",
+      "category": "urdu",
+      "prompt": "اردو میں ایک جملہ لکھیں کہ پانی صحت کے لیے کیوں ضروری ہے۔",
+      "expect": ["پانی"]
+    }
+  ]
+}

@@ -1,15 +1,33 @@
-import { Stack } from 'expo-router';
+import { Drawer } from 'expo-router/drawer';
 import { StatusBar } from 'expo-status-bar';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+
+import { ConversationDrawer } from '../src/components/ConversationDrawer';
+import { useAppLifecycle } from '../src/hooks/useAppLifecycle';
+import { colors } from '../src/theme';
 
 export default function RootLayout() {
+  useAppLifecycle();
+
   return (
-    <>
-      <Stack>
-        <Stack.Screen name="index" options={{ title: 'Chat' }} />
-        <Stack.Screen name="models" options={{ title: 'Models' }} />
-        <Stack.Screen name="settings" options={{ title: 'Settings' }} />
-      </Stack>
-      <StatusBar style="auto" />
-    </>
+    <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.bg }}>
+      <Drawer
+        drawerContent={(props) => <ConversationDrawer {...props} />}
+        screenOptions={{
+          headerStyle: { backgroundColor: colors.bg },
+          headerTintColor: colors.text,
+          headerShadowVisible: false,
+          sceneStyle: { backgroundColor: colors.bg },
+          drawerStyle: { backgroundColor: colors.bg, width: 300 },
+          swipeEdgeWidth: 40,
+        }}
+      >
+        <Drawer.Screen name="index" options={{ headerShown: false, title: 'Chat' }} />
+        <Drawer.Screen name="models" options={{ title: 'Models' }} />
+        <Drawer.Screen name="settings" options={{ title: 'Settings' }} />
+        <Drawer.Screen name="eval" options={{ title: 'Evaluation' }} />
+      </Drawer>
+      <StatusBar style="light" />
+    </GestureHandlerRootView>
   );
 }
