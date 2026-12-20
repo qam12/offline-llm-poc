@@ -45,7 +45,10 @@
     "web": "expo start --web",
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "models:restore": "scripts/dev-models.sh restore",
+    "models:push": "scripts/dev-models.sh push",
+    "models:list": "scripts/dev-models.sh list"
   },
   "private": true
 }
