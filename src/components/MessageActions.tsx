@@ -1,4 +1,3 @@
-import * as Clipboard from 'expo-clipboard';
 import { useState } from 'react';
 import { Share, StyleSheet, View } from 'react-native';
 
@@ -16,6 +15,8 @@ type Props = {
 export function MessageActions({ message, canRegenerate, onFeedback, onRegenerate }: Props) {
   const [copied, setCopied] = useState(false);
   const copy = async () => {
+    // Imported on demand so a build without the clipboard module can't crash at startup.
+    const Clipboard = await import('expo-clipboard');
     await Clipboard.setStringAsync(message.content);
     setCopied(true);
     setTimeout(() => setCopied(false), 1200);
