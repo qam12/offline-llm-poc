@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, radii } from '../theme';
+import { colors, radii, spacing } from '../theme';
 import { IconButton } from './IconButton';
 
 type Props = {
@@ -12,6 +12,10 @@ type Props = {
 };
 
 export function TopBar({ modelName, incognito, onMenu, onToggleIncognito }: Props) {
+  const a11yLabel = modelName
+    ? `Model: ${modelName}, offline${incognito ? ', private chat' : ''}. Tap to choose model`
+    : `No model${incognito ? ', private chat' : ''}. Tap to choose a model`;
+
   return (
     <View style={styles.bar}>
       <IconButton icon="menu" label="Open conversations" filled onPress={onMenu} />
@@ -23,14 +27,15 @@ export function TopBar({ modelName, incognito, onMenu, onToggleIncognito }: Prop
           pressed && styles.pressed,
         ]}
         accessibilityRole="button"
-        accessibilityLabel="Choose model"
+        accessibilityLabel={a11yLabel}
       >
-        {incognito && <Text style={[styles.pillText, styles.incognitoText]}>Private · </Text>}
-        <Text style={styles.pillText} numberOfLines={1}>
+        <Text style={styles.title} numberOfLines={1} ellipsizeMode="tail">
           {modelName ?? 'No model'}
         </Text>
-        <Text style={styles.pillText}> · </Text>
-        <Text style={[styles.pillText, styles.link]}>{modelName ? 'Offline' : 'Choose'}</Text>
+        <Text style={styles.subtitle} numberOfLines={1}>
+          {incognito && <Text style={styles.incognitoText}>Private · </Text>}
+          {modelName ? 'Offline' : 'Tap to choose a model'}
+        </Text>
       </Pressable>
       <IconButton
         icon="incognito"
@@ -52,17 +57,19 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   pill: {
-    flexDirection: 'row',
+    flexDirection: 'column',
     alignItems: 'center',
+    flexShrink: 1,
+    minWidth: 0,
+    marginHorizontal: spacing.sm,
     backgroundColor: colors.surface,
     borderRadius: radii.pill,
     paddingHorizontal: 14,
-    paddingVertical: 8,
-    maxWidth: '62%',
+    paddingVertical: 4,
   },
   pillIncognito: { borderWidth: 1, borderColor: colors.incognito },
-  pillText: { color: colors.text, fontSize: 14, flexShrink: 1 },
+  title: { color: colors.text, fontSize: 15, fontWeight: '600' },
+  subtitle: { color: colors.muted, fontSize: 12, flexShrink: 0 },
   incognitoText: { color: colors.incognito },
-  link: { textDecorationLine: 'underline' },
   pressed: { opacity: 0.7 },
 });
