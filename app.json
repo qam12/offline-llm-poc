@@ -13,7 +13,7 @@
     "android": {
       "package": "com.offlinellm.poc",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#1E1F21",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -30,9 +30,7 @@
         {
           "android": {
             "minSdkVersion": 24,
-            "buildArchs": [
-              "arm64-v8a"
-            ]
+            "buildArchs": ["arm64-v8a"]
           }
         }
       ],
@@ -42,7 +40,16 @@
           "enableOpenCLAndHexagon": false
         }
       ],
-      "expo-font"
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160,
+          "resizeMode": "contain",
+          "backgroundColor": "#1E1F21"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

@@ -1,3 +1,5 @@
+import * as SplashScreen from 'expo-splash-screen';
+import { useEffect } from 'react';
 import { ScrollView, StyleSheet, Text } from 'react-native';
 
 import { checkNativeBuild } from '../src/native/buildCheck';
@@ -6,7 +8,16 @@ import { colors } from '../src/theme';
 // Checked once at startup, before anything that touches new native code is loaded.
 const buildCheck = checkNativeBuild();
 
+// Keep the native splash (logo on the theme background) up until the first screen has rendered,
+// then fade into it. No-ops on an APK built before expo-splash-screen was added.
+void SplashScreen.preventAutoHideAsync();
+SplashScreen.setOptions({ duration: 300, fade: true });
+
 export default function RootLayout() {
+  useEffect(() => {
+    SplashScreen.hide();
+  }, []);
+
   if (!buildCheck.ok) return <OutdatedBuild missing={buildCheck.missing} />;
 
   // Loaded lazily: the Drawer pulls in Reanimated/Worklets native code at import time.
