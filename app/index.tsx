@@ -1,13 +1,23 @@
 import { useNavigation } from 'expo-router';
 import type { DrawerNavigationProp } from 'expo-router/drawer';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, FlatList, KeyboardAvoidingView, Platform, StyleSheet } from 'react-native';
+import {
+  Alert,
+  FlatList,
+  KeyboardAvoidingView,
+  Platform,
+  StyleSheet,
+  View,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Banner } from '../src/components/Banner';
 import { ChatInput, type ChatInputHandle } from '../src/components/ChatInput';
 import { EmptyState } from '../src/components/EmptyState';
 import { MessageBubble } from '../src/components/MessageBubble';
+import { JumpToBottom } from '../src/components/JumpToBottom';
 import { EngineStatusStrip } from '../src/components/MetricsOverlay';
 import { ModelPickerSheet } from '../src/components/ModelPickerSheet';
 import { TopBar } from '../src/components/TopBar';
@@ -15,6 +25,9 @@ import { useChat, type Message, type SendResult } from '../src/stores/chatStore'
 import { useActiveModel, useModels } from '../src/stores/modelStore';
 import { useSettings } from '../src/stores/settingsStore';
 import { colors } from '../src/theme';
+
+/** Within this many px of the bottom counts as "at the bottom" (auto-follow resumes). */
+const NEAR_BOTTOM_PX = 80;
 
 type DrawerNav = DrawerNavigationProp<Record<string, object | undefined>>;
 
@@ -73,6 +86,9 @@ export default function ChatScreen() {
   const inputRef = useRef<ChatInputHandle>(null);
   const listRef = useRef<FlatList<Message>>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
+  // Auto-follow streaming text only while the user is at the bottom (a ref: no re-render per scroll).
+  const followRef = useRef(true);
+  const [showJump, setShowJump] = useState(false);
 
   const current = useChat((s) => s.current);
   const incognito = useChat((s) => s.incognito);
@@ -94,23 +110,53 @@ export default function ChatScreen() {
   const hasModel = !!activeModel && !!installed[activeModel.id];
   const messages = useMemo(() => current?.messages ?? [], [current?.messages]);
 
+  const scrollToLatest = useCallback((animated: boolean) => {
+    followRef.current = true;
+    setShowJump(false);
+    listRef.current?.scrollToEnd({ animated });
+  }, []);
+
+  const onScrollBeginDrag = useCallback(() => {
+    followRef.current = false;
+  }, []);
+
+  const onScroll = useCallback((e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const { contentSize, layoutMeasurement, contentOffset } = e.nativeEvent;
+    const nearBottom =
+      contentSize.height - layoutMeasurement.height - contentOffset.y < NEAR_BOTTOM_PX;
+    if (nearBottom) followRef.current = true;
+    setShowJump((prev) => (prev === !nearBottom ? prev : !nearBottom));
+  }, []);
+
+  const onContentSizeChange = useCallback(() => {
+    if (followRef.current) listRef.current?.scrollToEnd({ animated: false });
+  }, []);
+
   const onSend = useCallback(
     async (text: string) => {
+      scrollToLatest(true);
       const retry = (allowLowMemory: boolean) => useChat.getState().send(text, { allowLowMemory });
       handleLoadResult(await send(text), { text, retry, input: inputRef.current, setActive });
     },
-    [send, setActive],
+    [send, setActive, scrollToLatest],
   );
 
   const onRegenerate = useCallback(async () => {
+    scrollToLatest(true);
     const retry = (allowLowMemory: boolean) => useChat.getState().regenerate({ allowLowMemory });
     handleLoadResult(await regenerate(), { text: null, retry, input: inputRef.current, setActive });
-  }, [regenerate, setActive]);
+  }, [regenerate, setActive, scrollToLatest]);
 
-  // Keep the newest message in view while streaming.
+  // Opening another conversation (or a new chat) starts at its latest message, following again.
+  const conversationId = current?.id;
+  const [shownConversation, setShownConversation] = useState(conversationId);
+  if (shownConversation !== conversationId) {
+    setShownConversation(conversationId);
+    setShowJump(false);
+  }
   useEffect(() => {
-    if (messages.length > 0) listRef.current?.scrollToEnd({ animated: false });
-  }, [messages]);
+    followRef.current = true;
+  }, [conversationId]);
 
   const loadingLabel =
     engineState.status === 'loading'
@@ -134,24 +180,31 @@ export default function ChatScreen() {
         {messages.length === 0 ? (
           <EmptyState name={displayName} hasModel={hasModel} incognito={incognito} />
         ) : (
-          <FlatList
-            ref={listRef}
-            data={messages}
-            keyExtractor={(m) => m.id}
-            contentContainerStyle={styles.list}
-            keyboardShouldPersistTaps="handled"
-            renderItem={({ item, index }) => (
-              <MessageBubble
-                message={item}
-                isLast={index === messages.length - 1}
-                isGenerating={isGenerating}
-                showMetrics={showMetrics}
-                loadingLabel={loadingLabel}
-                onFeedback={setFeedback}
-                onRegenerate={onRegenerate}
-              />
-            )}
-          />
+          <View style={styles.flex}>
+            <FlatList
+              ref={listRef}
+              data={messages}
+              keyExtractor={(m) => m.id}
+              contentContainerStyle={styles.list}
+              keyboardShouldPersistTaps="handled"
+              onScrollBeginDrag={onScrollBeginDrag}
+              onScroll={onScroll}
+              scrollEventThrottle={16}
+              onContentSizeChange={onContentSizeChange}
+              renderItem={({ item, index }) => (
+                <MessageBubble
+                  message={item}
+                  isLast={index === messages.length - 1}
+                  isGenerating={isGenerating}
+                  showMetrics={showMetrics}
+                  loadingLabel={loadingLabel}
+                  onFeedback={setFeedback}
+                  onRegenerate={onRegenerate}
+                />
+              )}
+            />
+            {showJump && <JumpToBottom onPress={() => scrollToLatest(true)} />}
+          </View>
         )}
 
         {notice && <Banner text={notice} tone="warning" onClose={dismissNotice} />}
