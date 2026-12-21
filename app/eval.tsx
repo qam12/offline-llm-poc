@@ -17,7 +17,7 @@ import {
 } from '../src/services/EvalRunner';
 import { useChat } from '../src/stores/chatStore';
 import { useActiveModel, useModels } from '../src/stores/modelStore';
-import { useSettings } from '../src/stores/settingsStore';
+import { genParamsFor, useSettings } from '../src/stores/settingsStore';
 import { colors, radii } from '../src/theme';
 
 const THERMAL_SECONDS = 5 * 60;
@@ -52,12 +52,7 @@ export default function EvalScreen() {
       return;
     }
     const s = useSettings.getState();
-    const params = {
-      temperature: s.temperature,
-      topP: s.topP,
-      maxTokens: s.maxTokens,
-      stop: model.stopTokens,
-    };
+    const params = { ...genParamsFor(model), stop: model.stopTokens };
     cancelRef.current = false;
     setRunning(kind);
     setItems([]);
@@ -126,8 +121,8 @@ export default function EvalScreen() {
           {engineState.loadTimeMs
             ? `Load time ${(engineState.loadTimeMs / 1000).toFixed(1)} s · `
             : ''}
-          Uses current Settings (temperature, max tokens, threads). Keep the app open; the screen
-          stays on.
+          Uses the model&apos;s recommended settings (or your Settings values if that&apos;s turned
+          off), plus threads. Keep the app open; the screen stays on.
         </Text>
         <View style={styles.row}>
           <Btn

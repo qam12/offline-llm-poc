@@ -9,11 +9,14 @@ import {
   DEFAULT_THREADS,
   DEFAULT_TOP_P,
 } from '../config/defaults';
+import type { ModelEntry } from '../types/manifest';
 import { mmkvJSONStorage } from './persist';
 
 export type Settings = {
   displayName: string;
   systemPrompt: string;
+  /** Use the active model's manifest `defaultParams` for temperature/topP/maxTokens. */
+  useModelDefaults: boolean;
   temperature: number;
   topP: number;
   maxTokens: number;
@@ -28,6 +31,7 @@ export type Settings = {
 export const DEFAULT_SETTINGS: Settings = {
   displayName: '',
   systemPrompt: DEFAULT_SYSTEM_PROMPT,
+  useModelDefaults: true,
   temperature: DEFAULT_TEMPERATURE,
   topP: DEFAULT_TOP_P,
   maxTokens: DEFAULT_MAX_TOKENS,
@@ -58,3 +62,15 @@ export const useSettings = create<SettingsState>()(
     { name: 'settings', storage: mmkvJSONStorage, version: 1 },
   ),
 );
+
+export type SamplingParams = { temperature: number; topP: number; maxTokens: number };
+
+/**
+ * Sampling values for a reply: the model's recommended `defaultParams` from the manifest,
+ * unless the user turned that off (or no model is known), then the Settings values.
+ */
+export function genParamsFor(model?: ModelEntry): SamplingParams {
+  const s = useSettings.getState();
+  if (s.useModelDefaults && model) return { ...model.defaultParams };
+  return { temperature: s.temperature, topP: s.topP, maxTokens: s.maxTokens };
+}

@@ -5,7 +5,7 @@ import { toFriendlyError } from '../engine/errors';
 import { trimToContext } from '../services/ContextTrimmer';
 import { isObject, readJSON, removeKey, writeJSON } from '../storage';
 import { findModel, useModels, type LoadCheck } from './modelStore';
-import { useSettings } from './settingsStore';
+import { genParamsFor, useSettings } from './settingsStore';
 
 export type MessageMetrics = {
   modelId: string;
@@ -131,6 +131,7 @@ export const useChat = create<ChatState>()((set, get) => {
     const models = useModels.getState();
     const model = findModel(models.manifest, models.activeModelId);
     const settings = useSettings.getState();
+    const gen = genParamsFor(model);
     const history: ChatMessage[] = (get().current?.messages ?? [])
       .filter((m) => m.id !== assistantId && !m.error && m.content.length > 0)
       .map((m) => ({ role: m.role, content: m.content }));
@@ -153,15 +154,15 @@ export const useChat = create<ChatState>()((set, get) => {
         settings.systemPrompt,
         history,
         contextTokens,
-        settings.maxTokens,
+        gen.maxTokens,
         (t) => engine.countTokens(t),
       );
       const res = await engine.chat(
         messages,
         {
-          temperature: settings.temperature,
-          topP: settings.topP,
-          maxTokens: settings.maxTokens,
+          temperature: gen.temperature,
+          topP: gen.topP,
+          maxTokens: gen.maxTokens,
           stop: model?.stopTokens,
         },
         (t) => {

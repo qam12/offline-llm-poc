@@ -9,11 +9,15 @@ import {
   View,
 } from 'react-native';
 
-import { useModels } from '../src/stores/modelStore';
+import { useActiveModel, useModels } from '../src/stores/modelStore';
 import { DEFAULT_SETTINGS, useSettings, type Settings } from '../src/stores/settingsStore';
 import { colors, radii } from '../src/theme';
 
 type NumKey = 'temperature' | 'topP' | 'maxTokens' | 'contextTokens' | 'threads';
+type SamplingKey = 'temperature' | 'topP' | 'maxTokens';
+
+const isSampling = (key: NumKey): key is SamplingKey =>
+  key === 'temperature' || key === 'topP' || key === 'maxTokens';
 
 const NUMERIC: {
   key: NumKey;
@@ -67,6 +71,11 @@ const fmt = (key: NumKey, v: number) =>
 export default function SettingsScreen() {
   const s = useSettings();
   const unload = useModels((m) => m.unload);
+  const activeModel = useActiveModel();
+  // While on, sampling comes from the active model's manifest defaults (see genParamsFor).
+  const fromModel = s.useModelDefaults && !!activeModel;
+  const shown = (key: NumKey): number =>
+    fromModel && activeModel && isSampling(key) ? activeModel.defaultParams[key] : s[key];
 
   const setNum = (key: NumKey, value: number, reload?: boolean) => {
     const def = NUMERIC.find((n) => n.key === key);
@@ -109,19 +118,31 @@ export default function SettingsScreen() {
       </Section>
 
       <Section title="Generation">
-        {NUMERIC.map((n) => (
-          <View key={n.key} style={styles.row}>
-            <View style={styles.flex}>
-              <Text style={styles.label}>{n.label}</Text>
-              <Text style={styles.hint}>{n.hint}</Text>
+        <ToggleRow
+          label="Use each model's recommended settings"
+          hint="From the model list. Turn off to set your own."
+          value={s.useModelDefaults}
+          onChange={(useModelDefaults) => s.update({ useModelDefaults })}
+        />
+        {NUMERIC.map((n) => {
+          const locked = fromModel && isSampling(n.key);
+          return (
+            <View key={n.key} style={[styles.row, locked && styles.locked]}>
+              <View style={styles.flex}>
+                <Text style={styles.label}>{n.label}</Text>
+                <Text style={styles.hint}>
+                  {locked && activeModel ? `From ${activeModel.name}` : n.hint}
+                </Text>
+              </View>
+              <Stepper
+                value={fmt(n.key, shown(n.key))}
+                disabled={locked}
+                onMinus={() => setNum(n.key, s[n.key] - n.step, n.reload)}
+                onPlus={() => setNum(n.key, s[n.key] + n.step, n.reload)}
+              />
             </View>
-            <Stepper
-              value={fmt(n.key, s[n.key])}
-              onMinus={() => setNum(n.key, s[n.key] - n.step, n.reload)}
-              onPlus={() => setNum(n.key, s[n.key] + n.step, n.reload)}
-            />
-          </View>
-        ))}
+          );
+        })}
       </Section>
 
       <Section title="Display">
@@ -187,20 +208,34 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 function Stepper({
   value,
+  disabled,
   onMinus,
   onPlus,
 }: {
   value: string;
+  disabled?: boolean;
   onMinus: () => void;
   onPlus: () => void;
 }) {
   return (
     <View style={styles.stepper}>
-      <Pressable onPress={onMinus} style={styles.stepBtn} accessibilityLabel="Decrease">
+      <Pressable
+        onPress={onMinus}
+        disabled={disabled}
+        style={styles.stepBtn}
+        accessibilityLabel="Decrease"
+        accessibilityState={{ disabled }}
+      >
         <Text style={styles.stepText}>−</Text>
       </Pressable>
       <Text style={styles.stepValue}>{value}</Text>
-      <Pressable onPress={onPlus} style={styles.stepBtn} accessibilityLabel="Increase">
+      <Pressable
+        onPress={onPlus}
+        disabled={disabled}
+        style={styles.stepBtn}
+        accessibilityLabel="Increase"
+        accessibilityState={{ disabled }}
+      >
         <Text style={styles.stepText}>+</Text>
       </Pressable>
     </View>
@@ -247,6 +282,7 @@ const styles = StyleSheet.create({
   card: { backgroundColor: colors.surface, borderRadius: radii.card, padding: 14, gap: 12 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   flex: { flex: 1 },
+  locked: { opacity: 0.45 },
   label: { color: colors.text, fontSize: 15 },
   hint: { color: colors.muted, fontSize: 12, marginTop: 2 },
   input: {
