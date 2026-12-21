@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-20",
+  "updatedAt": "2026-12-21",
   "models": [
     {
       "id": "qwen2.5-0.5b-q4",
@@ -16,6 +16,21 @@
       "defaultParams": { "temperature": 0.7, "topP": 0.9, "maxTokens": 512 },
       "license": "Apache-2.0",
       "recommended": true
+    },
+    {
+      "id": "qwen3.5-0.8b-q4",
+      "name": "Qwen3.5 0.8B",
+      "url": "https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF/resolve/main/Qwen3.5-0.8B-Q4_K_M.gguf",
+      "sha256": "bd258782e35f7f458f8aced1adc053e6e92e89bc735ba3be89d38a06121dc517",
+      "sizeMB": 508,
+      "minRamGB": 3,
+      "minFreeRamMB": 950,
+      "contextTokens": 2048,
+      "chatTemplate": "auto",
+      "stopTokens": [],
+      "defaultParams": { "temperature": 0.7, "topP": 0.8, "maxTokens": 512 },
+      "license": "Apache-2.0",
+      "recommended": false
     },
     {
       "id": "qwen3-0.6b-q4",
